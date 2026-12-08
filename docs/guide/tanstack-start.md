@@ -207,6 +207,28 @@ export const Route = createFileRoute('/protected')({
 })
 ```
 
+## Testing Sign-In
+
+To sign in during development and end-to-end tests without registering an OAuth app, swap in a mock provider outside production builds. For example, with [Mockatoo](https://mockatoo.globalunderdog.com)'s GitHub mock:
+
+```bash
+pnpm add @mockatoo/connect-authjs
+```
+
+```ts
+// src/utils/auth.ts
+import GitHub from '@auth/core/providers/github'
+import { MockGitHub } from '@mockatoo/connect-authjs'
+import type { StartAuthJSConfig } from 'start-authjs'
+
+export const authConfig: StartAuthJSConfig = {
+  secret: process.env.AUTH_SECRET,
+  providers: [import.meta.env.PROD ? GitHub() : MockGitHub()],
+}
+```
+
+The mock keeps the `github` provider id, so callback URLs and sign-in links stay the same, and production builds still use the real provider. The [Auth.js + TanStack Start example](https://github.com/mockatoo/examples/tree/main/authjs-tanstack-start) is a full app with Playwright sign-in tests.
+
 ## Full Examples
 
 - **React**: [examples/tanstack-start-react-auth0](https://github.com/birkskyum/start-authjs/tree/main/examples/tanstack-start-react-auth0)
